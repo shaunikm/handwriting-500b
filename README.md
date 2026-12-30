@@ -1,4 +1,4 @@
-# A handwriting model in 500 bytes of Python
+# A handwriting model in 486 bytes of Python
 
 Text in, pen strokes out, weights included. It writes a little differently every time.
 
@@ -7,14 +7,11 @@ Text in, pen strokes out, weights included. It writes a little differently every
 This is the whole model ([`model.py`](model.py)):
 
 ```python
-import numpy as n
-def f(s):
- x=0
+from numpy import*
+def f(s,x=0):
  for c in s:
   o=x;x+=5
-  for w in b'2L MB~`1TT1~N:ALC 4J~NN:~2L h:0~N^LF NJ~NC:F~WIDL1~DB2 XA~1C~<0] ON~W< N`~D^g<~~DC:^A~_:~OOLML]~OWD]W~E9U<V~NN~NJM:~E/C<J~~^L~NM:J~N^N:~~~VTL)B~FEUo`~~EK0NU~W9U2V iN~N^_F~:^ hL~DV^~NN;V~VgC(V<~~NhDDS~N^LI~`1K^3CN~iL <:S~NgKLJ~EgD <N~N8D2~~D9D O:~NNL^M'.split(b'~')[ord(c)*4%161%49].split():
-   yield(p:=o+sum((b%9-4+8j-b//9*1j+n.random.randn()/(3+3j))*n.cos(n.arange(32)*i/10)/(1+i*i/9)for i,b in enumerate(w)))
-   x=max(p.real)+1
+  for w in b'2L MB~`1TT1~N:ALC 4J~NN:~2L h:0~N^LF NJ~NC:F~WIDL1~DB2 XA~1C~<0] ON~W< N`~D^g<~~DC:^A~_:~OOLML]~OWD]W~E9U<V~NN~NJM:~E/C<J~~^L~NM:J~N^N:~~~VTL)B~FEUo`~~EK0NU~W9U2V iN~N^_F~:^ hL~DV^~NN;V~VgC(V<~~NhDDS~N^LI~`1K^3CN~iL <:S~NgKLJ~EgD <N~N8D2~~D9D O:~NNL^M'.split(b'~')[ord(c)*4%161%49].split():i=1;yield(p:=o+sum([(b%9-4+8j-b//9*1j+random.randn()/(3+3j))*cos(r_[:32]*(i:=i-1)/10)/(1+i*i/9)for b in w],0));x=max(p.real)+1
 ```
 
 `f(text)` yields one complex array of 32 pen positions per stroke (real is x, imaginary is y). Drawing them is up to you:
@@ -73,7 +70,11 @@ The $1/(1+i^2/9)$ factor damps the high frequencies, so coarse integer weights s
 
 **4. Sampling.** Noise $\varepsilon_i/(3+3j)$ with $\varepsilon_i \sim \mathcal N(0,1)$ is added to the weights, not to the points. The whole stroke bends smoothly instead of jittering.
 
-The 500 bytes are 251 bytes of weights (191 weights, 48 separators, 12 pen lifts) and 249 bytes of code.
+The 486 bytes include a 251-byte table (191 weights, 48 separators, 12 pen lifts) and 235 bytes of code.
+
+### How we saved 14 bytes
+
+The original 500-byte model used the same table. The shorter version counts frequencies down from zero. Since cosine is even and the damping term squares the frequency, using `0, -1, -2, …` gives the same curves. This lets us replace `enumerate` with a counter inside the comprehension. We also use `r_[:32]` for the sample grid, NumPy’s `sum(..., 0)` to add the terms point by point, a default argument for the starting position, and fewer line breaks.
 
 ## How it was found
 
@@ -88,7 +89,7 @@ Things that lost at this size:
 
 | File | Bytes | Characters | Notes |
 |---|---:|---|---|
-| [`model.py`](model.py) | 500 | a-z, 0-9, `!',-.?` | needs numpy |
+| [`model.py`](model.py) | 486 | a-z, 0-9, `!',-.?` | needs numpy |
 | [`model_full.py`](model_full.py) | 689 | adds A-Z | needs numpy, less variation |
 | [`standalone.py`](standalone.py) | 500 | a-z, 0-9, `!,.` | no numpy, draws its own SVG, rougher curves |
 | [`happy_new_year.py`](happy_new_year.py) | 354 | only "Happy New Year 2027!" | no numpy, draws its own SVG |
@@ -115,11 +116,12 @@ pip install numpy torch
 cd score && python score.py ../model.py
 ```
 
-## What counts as 500 bytes
+## What counts as 486 bytes
 
 - The whole source file, including the import and the weights
 - Printable ASCII and newlines only
-- numpy is the only import, and it isn't counted
+- The NumPy library itself is external
+- The file has no trailing newline. Check with `wc -c model.py`.
 - Drawing the strokes isn't counted
 
 ## Limits
@@ -131,5 +133,7 @@ cd score && python score.py ../model.py
 For scale, the handwriting model in [PenGPT](https://github.com/greydanus/pengpt) is 6 MB, about 12,000 times bigger. It also does far more, including cursive and 1,192 different hands.
 
 ## Credits
+
+[Vivan Doshi](https://github.com/vivandoshi08) reduced the model from 500 to 486 bytes while preserving its sampled strokes.
 
 The letter shapes and the classifiers were learned from [UJI Pen Characters (Version 2)](https://archive.ics.uci.edu/dataset/177/uji+pen+characters+version+2), licensed CC BY 4.0. The code is under the [MIT license](LICENSE).
