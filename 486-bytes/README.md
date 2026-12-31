@@ -1,3 +1,5 @@
+> This is our earlier model. The current one is [in the main folder](..).
+
 # A handwriting model in 486 bytes of Python
 
 Text in, pen strokes out, weights included. It writes a little differently every time.

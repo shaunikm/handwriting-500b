@@ -1,2 +1,7 @@
 __pycache__/
-out.png
+*.pyc
+.DS_Store
+.venv/
+train/data/
+train/work/
+train/weights_new.npz
